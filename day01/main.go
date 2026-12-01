@@ -31,10 +31,16 @@ func main() {
 		log.Fatal(err)
 	}
 
-	one, two, three := getTopThree(input)
+	topOne, topTwo, topThree := getTopThree(input)
 
-	fmt.Println(one, two, three)
-	fmt.Println(one * two * three)
+	fmt.Println(topOne, topTwo, topThree)
+	fmt.Println(topOne * topTwo * topThree)
+
+	fmt.Println("-------")
+	bottomOne, bottomTwo, bottomThree := getBottomThree(input)
+
+	fmt.Println(bottomOne, bottomTwo, bottomThree)
+	fmt.Println(bottomOne * bottomTwo * bottomThree)
 }
 
 func getTopThree(input []int) (int, int, int) {
@@ -52,6 +58,26 @@ func getTopThree(input []int) (int, int, int) {
 
 	sort.SliceStable(keys, func(i, j int) bool {
 		return counts[keys[i]] > counts[keys[j]]
+	})
+
+	return keys[0], keys[1], keys[2]
+}
+
+func getBottomThree(input []int) (int, int, int) {
+
+	counts := make(map[int]int)
+
+	for _, number := range input {
+		counts[number]++
+	}
+
+	keys := make([]int, 0, len(counts))
+	for key := range counts {
+		keys = append(keys, key)
+	}
+
+	sort.SliceStable(keys, func(i, j int) bool {
+		return counts[keys[i]] < counts[keys[j]]
 	})
 
 	return keys[0], keys[1], keys[2]
