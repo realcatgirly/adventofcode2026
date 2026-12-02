@@ -37,6 +37,21 @@ func (r robot) move(to rune) robot {
 	return r
 }
 
+func rearrange(program string, waypoints []rune) string {
+	var result strings.Builder
+	waypoints = rotate(waypoints, 1)
+	slices.Reverse(waypoints)
+
+	for _, c := range waypoints {
+		var count = strings.Count(program, string(c))
+		for i := 0; i < count; i++ {
+			result.WriteRune(c)
+		}
+	}
+
+	return result.String()
+}
+
 func main() {
 	file, err := os.Open("./input.txt")
 	if err != nil {
@@ -55,11 +70,22 @@ func main() {
 		log.Fatal(err)
 	}
 
-	robot := robot{[]rune{'r', 'o', 'y', 'g', 'b', 'v'}, 0}
+	robot1 := robot{[]rune{'r', 'o', 'y', 'g', 'b', 'v'}, 0}
 
 	for _, c := range input.String() {
-		robot = robot.move(c)
+		robot1 = robot1.move(c)
 	}
 
-	fmt.Println("Distance travelled: ", robot.distance)
+	fmt.Println("Part 1: Distance travelled: ", robot1.distance)
+
+	// Part 2:
+	robot2 := robot{[]rune{'r', 'o', 'y', 'g', 'b', 'v'}, 0}
+
+	newProgram := rearrange(input.String(), robot2.waypoints)
+
+	for _, c := range newProgram {
+		robot2 = robot2.move(c)
+	}
+
+	fmt.Println("Part 2: Distance travelled: ", robot2.distance)
 }
