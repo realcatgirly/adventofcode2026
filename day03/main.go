@@ -33,8 +33,40 @@ func countSquares(forest [][]bool, x, y, radius int) int {
 	return found
 }
 
+func countSquaresAnyAngle(forest [][]bool, x, y, radius, rotation int) int {
+	fmt.Printf("x: %d, y: %d, ra: %d, ro: %d\n", x, y, radius, rotation)
+	if radius == 0 {
+		return countSquaresAnyAngle(forest, x, y, radius+1, rotation)
+	}
+
+	found := 0
+
+	if y+radius < len(forest) && x+radius < len(forest[y]) {
+		if y+rotation < len(forest) && x+rotation < len(forest[y]) {
+			if forest[y][x+rotation] && forest[y+rotation][x+radius] && forest[y+radius-rotation][x] && forest[y+radius][x+radius-rotation] {
+				found = 1
+			}
+		}
+	}
+
+	if rotation < len(forest)/2 && rotation < len(forest[y])/2 {
+		return countSquaresAnyAngle(forest, x, y, radius, rotation+1) + found
+	}
+	if radius+y < len(forest)-1 && radius+x < len(forest[y])-1 {
+		return countSquaresAnyAngle(forest, x, y, radius+1, 0) + found
+	}
+	if y < len(forest) && x < len(forest[y]) {
+		return countSquaresAnyAngle(forest, x+1, y, 1, 0) + found
+	}
+	if y < len(forest)-1 {
+		return countSquaresAnyAngle(forest, 0, y+1, 1, 0) + found
+	}
+
+	return found
+}
+
 func main() {
-	file, err := os.Open("./input.txt")
+	file, err := os.Open("./test_input.txt")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -64,6 +96,8 @@ func main() {
 	}
 
 	squareCount := countSquares(forest, 0, 0, 1)
-
 	fmt.Println("Squares found: ", squareCount)
+
+	squareCountAnyAngle := countSquaresAnyAngle(forest, 0, 0, 0, 1)
+	fmt.Println("Squares found (any angle): ", squareCountAnyAngle)
 }
