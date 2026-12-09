@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"slices"
 	"strconv"
@@ -20,6 +21,28 @@ func generatePassword(seed string, start, length int) string {
 		buffer = append(buffer, part...)
 	}
 	return string(buffer[start-1 : start+length-1])
+}
+
+func generatePassword2(seed string, start, length int) string {
+	result := make([]rune, length)
+	runes := []rune(seed)
+	seedLength := len(runes)
+	for i := range length {
+		index := start - 1 + i
+		for index >= seedLength {
+			j := int((-1.0 + math.Sqrt(1.0+8.0*float64(index-seedLength))) / 2.0)
+			for seedLength+(j+1)*(j+2)/2 <= index {
+				j++
+			}
+			for seedLength+j*(j+1)/2 > index {
+				j--
+			}
+			offset := index - (seedLength + j*(j+1)/2)
+			index = 2*j - offset
+		}
+		result = append(result, runes[index])
+	}
+	return string(result)
 }
 
 func main() {
@@ -52,6 +75,9 @@ func main() {
 		log.Fatal(err)
 	}
 
-	password := generatePassword(seed, start, length)
+	password := generatePassword2(seed, start, length)
 	fmt.Println("Password: ", password)
+
+	password2 := generatePassword2(seed, start+100000000000000, length)
+	fmt.Println("Password (part 2): ", password2)
 }
